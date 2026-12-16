@@ -1,0 +1,6 @@
+body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+label { display: block; margin-top: 12px; }
+input { width: 100%; padding: 8px; box-sizing: border-box; }
+button { margin-top: 16px; padding: 8px 14px; cursor: pointer; }
+.error { color: #b00020; margin: 4px 0; }
+.success { color: #1b7f2a; margin: 4px 0; }
