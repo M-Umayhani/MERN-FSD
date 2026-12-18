@@ -1,31 +1,27 @@
 const errorMiddleware = (err, req, res, next) => {
+  let status = err.statusCode || 500;
+  let message = err.message;
+  let errors;
 
-    console.log(err.message);
+  if (err.name === "ValidationError") {
+    status = 400;
+    message = "Validation failed";
+    errors = Object.values(err.errors).map((e) => e.message);
+  } else if (err.code === 11000) {
+    status = 409;
+    message = "Email already exists";
+  } else if (err.name === "CastError") {
+    status = 400;
+    message = "Invalid user id";
+  } else if (err.type === "entity.parse.failed") {
+    status = 400;
+    message = "Invalid JSON in request body";
+  } else if (status === 500) {
+    console.error(err);
+    message = "Internal server error";
+  }
 
-    // Duplicate email
-    if (err.code === 11000) {
-        return res.status(400).json({
-            message: "Email already exists"
-        });
-    }
-
-    // Invalid MongoDB ID
-    if (err.name === "CastError") {
-        return res.status(400).json({
-            message: "Invalid user ID"
-        });
-    }
-
-    // Validation error
-    if (err.name === "ValidationError") {
-        return res.status(400).json({
-            message: err.message
-        });
-    }
-
-    res.status(500).json({
-        message: err.message || "Internal Server Error"
-    });
+  res.status(status).json({ success: false, message, ...(errors && { errors }) });
 };
 
 module.exports = errorMiddleware;

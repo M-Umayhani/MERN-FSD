@@ -1,38 +1,42 @@
+const mongoose = require("mongoose");
 const User = require("../model/UserSchema");
 
-// Add a user
-const addUser = async (userData) => {
-    return await User.create(userData);
+const fail = (statusCode, message) =>
+  Object.assign(new Error(message), { statusCode });
+
+const ALLOWED = ["name", "email", "password", "age", "role"];
+
+const pickAllowed = (body) =>
+  Object.fromEntries(Object.entries(body).filter(([key]) => ALLOWED.includes(key)));
+
+// Invalid id format gives 400, a valid id that does not exist gives 404
+const findUser = async (id) => {
+  if (!mongoose.isValidObjectId(id)) throw fail(400, "Invalid user id");
+  const user = await User.findById(id);
+  if (!user) throw fail(404, "User not found");
+  return user;
 };
 
-// Get all users
-const getAllUsers = async () => {
-    return await User.find();
+const addUser = (body) => User.create(pickAllowed(body));
+
+const getAllUsers = () => User.find();
+
+const getAUser = (id) => findUser(id);
+
+// Load the document, change only the fields sent, then save()
+// so every validator and the password hashing run.
+const updateUser = async (id, body) => {
+  const user = await findUser(id);
+  const changes = pickAllowed(body);
+  if (Object.keys(changes).length === 0) throw fail(400, "No fields provided to update");
+
+  user.set(changes);
+  return user.save();
 };
 
-// Get one user
-const getAUser = async (id) => {
-    return await User.findById(id);
-};
-
-// Update user
-const updateUser = async (id, userData) => {
-    return await User.findByIdAndUpdate(
-        id,
-        userData,
-        { new: true, runValidators: true }
-    );
-};
-
-// Delete user
 const deleteUser = async (id) => {
-    return await User.findByIdAndDelete(id);
+  const user = await findUser(id);
+  await user.deleteOne();
 };
 
-module.exports = {
-    addUser,
-    getAllUsers,
-    getAUser,
-    updateUser,
-    deleteUser
-};
+module.exports = { addUser, getAllUsers, getAUser, updateUser, deleteUser };
