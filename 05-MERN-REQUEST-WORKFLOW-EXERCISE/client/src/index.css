@@ -1,0 +1,13 @@
+body { font-family: Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
+label { display: block; margin-top: 12px; }
+input, select, textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+button { margin: 12px 8px 0 0; padding: 8px 14px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+tr.row { cursor: pointer; }
+tr.row:hover { background: #f4f4f4; }
+.error { color: #b00020; margin: 4px 0; }
+.success { color: #1b7f2a; margin: 4px 0; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 10px; color: #fff; font-size: 13px; }
+.confirm { margin-top: 12px; padding: 10px; border: 1px solid #ccc; background: #fafafa; }
+nav a { margin-right: 12px; }
